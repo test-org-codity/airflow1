@@ -140,12 +140,8 @@ class SparkSubmitOperator(BaseOperator):
         yarn_queue: str | None = None,
         deploy_mode: str | None = None,
         use_krb5ccache: bool = False,
-        openlineage_inject_parent_job_info: bool = conf.getboolean(
-            "openlineage", "spark_inject_parent_job_info", fallback=False
-        ),
-        openlineage_inject_transport_info: bool = conf.getboolean(
-            "openlineage", "spark_inject_transport_info", fallback=False
-        ),
+        openlineage_inject_parent_job_info: bool | None = None,
+        openlineage_inject_transport_info: bool | None = None,
         **kwargs: Any,
     ) -> None:
         super().__init__(**kwargs)
@@ -180,8 +176,16 @@ class SparkSubmitOperator(BaseOperator):
         self._hook: SparkSubmitHook | None = None
         self._conn_id = conn_id
         self._use_krb5ccache = use_krb5ccache
-        self._openlineage_inject_parent_job_info = openlineage_inject_parent_job_info
-        self._openlineage_inject_transport_info = openlineage_inject_transport_info
+        self._openlineage_inject_parent_job_info = (
+            conf.getboolean("openlineage", "spark_inject_parent_job_info", fallback=False)
+            if openlineage_inject_parent_job_info is None
+            else openlineage_inject_parent_job_info
+        )
+        self._openlineage_inject_transport_info = (
+            conf.getboolean("openlineage", "spark_inject_transport_info", fallback=False)
+            if openlineage_inject_transport_info is None
+            else openlineage_inject_transport_info
+        )
 
     def execute(self, context: Context) -> None:
         """Call the SparkSubmitHook to run the provided spark job."""
